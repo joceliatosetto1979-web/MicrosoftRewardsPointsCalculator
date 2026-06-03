@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Gráfico Dinâmico</title>
+    <!-- Importando a biblioteca Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilo Geral - Tema Dark Moderno */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: #1e293b;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid #334155;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        /* Área do Gráfico */
+        .chart-area {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        /* Controles de Entrada */
+        .controles {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #0ea5e9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📈 Meu Painel de Gráficos</h1>
+    
+    <!-- O Chart.js precisa dessa tag canvas para desenhar o gráfico -->
+    <div class="chart-area">
+        <canvas id="meuGrafico"></canvas>
+    </div>
+
+    <!-- Campos para adicionar novos pontos ao gráfico -->
+    <div class="controles">
+        <input type="text" id="nomePonto" placeholder="Ex: Segunda, Jan, Meta 1">
+        <input type="number" id="valorPonto" placeholder="Ex: 150">
+        <button onclick="adicionarNovoPonto()">Adicionar Dado</button>
+    </div>
+</div>
+
+<script>
+    // 1. Configuração Inicial do Gráfico
+    const ctx = document.getElementById('meuGrafico').getContext('2d');
+    
+    const dadosIniciais = {
+        labels: ['Início'], // Legendas do eixo X
+        datasets: [{
+            label: 'Evolução',
+            data: [0], // Valores do eixo Y
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+            borderWidth: 3,
+            tension: 0.3, // Deixa a linha curvada e elegante
+            fill: true,   // Preenche a área abaixo da linha
+            pointBackgroundColor: '#38bdf8',
+            pointRadius: 5
+        }]
+    };
+
+    const configuracao = {
+        type: 'line', // Tipo do gráfico: pode mudar para 'bar' se quiser barras
+        data: dadosIniciais,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#94a3b8' }
+                }
+            },
+            scales: {
+                y: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    };
+
+    // Criando o gráfico na tela
+    const meuGrafico = new Chart(ctx, configuracao);
+
+    // 2. Função para o botão adicionar novos dados dinamicamente
+    function adicionarNovoPonto() {
+        const inputNome = document.getElementById('nomePonto');
+        const inputValor = document.getElementById('valorPonto');
+
+        // Verifica se os campos não estão vazios
+        if (inputNome.value.trim() !== '' && inputValor.value !== '') {
+            
+            // Empurra o novo texto para as legendas (Eixo X)
+            meuGrafico.data.labels.push(inputNome.value);
+            
+            // Empurra o novo número para os dados (Eixo Y)
+            meuGrafico.data.datasets[0].data.push(Number(inputValor.value));
+            
+            // Renderiza a nova linha com animação
+            meuGrafico.update();
+
+            // Limpa os inputs para a próxima digitação
+            inputNome.value = '';
+            inputValor.value = '';
+        } else {
+            alert('Por favor, digite um nome e um valor válidos!');
+        }
+    }
+</script>
+
+</body>
+  </html>
+          
